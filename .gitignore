@@ -1,0 +1,30 @@
+# Visual Studio & .NET Framework
+.vs/
+[Bb]in/
+[Oo]bj/
+packages/
+*.user
+*.suo
+*.userosscache
+TestResults/
+
+# Angular & Node
+node_modules/
+dist/
+out-tsc/
+.angular/cache/
+npm-debug.log
+
+# Pathology Slides & Local Storage
+storage/
+*.svs
+*.ndpi
+*.scn
+*.tif
+*.tiff
+*.mrxs
+
+# LocalDB files
+*.mdf
+*.ldf
+
