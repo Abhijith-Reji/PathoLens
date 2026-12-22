@@ -1,0 +1,60 @@
+:root {
+  /* Surfaces */
+  --bg-canvas: #0b0d12;
+  --bg-panel: #12151c;
+  --bg-elevated: #171b24;
+  --bg-hover: #1e2330;
+  --bg-input: #0e1118;
+
+  /* Borders */
+  --border: #222834;
+  --border-strong: #333c4d;
+
+  /* Brand & semantics */
+  --primary: #38bdf8;
+  --primary-hover: #5ac8fa;
+  --on-primary: #001e2c;
+  --primary-soft: rgba(56, 189, 248, 0.14);
+  --primary-border: rgba(56, 189, 248, 0.35);
+
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.12);
+  --danger-border: rgba(248, 113, 113, 0.35);
+
+  --success: #34d399;
+  --warning: #fbbf24;
+
+  /* Text */
+  --text-primary: #e5e7eb;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  /* Layout & radii */
+  --topbar-h: 48px;
+  --sidebar-left-w: 260px;
+  --sidebar-right-w: 280px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Typography */
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Red Hat Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}

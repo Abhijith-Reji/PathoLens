@@ -1,0 +1,52 @@
+import { Component, ElementRef, HostListener, inject, signal, ViewChild } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { AuthService } from '../../core/auth/auth.service';
+import { Icon } from '../../shared/components/icons';
+
+@Component({
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    Icon
+  ],
+  selector: 'app-shell',
+  styleUrl: './app-shell.css',
+  templateUrl: './app-shell.html',
+})
+export class AppShellComponent {
+  private auth = inject(AuthService);
+  private router = inject(Router);
+
+  @ViewChild('userMenuWrap') userMenuWrap?: ElementRef<HTMLElement>;
+
+
+  userMenuOpen = signal(false);
+  userName = this.auth.getCurrentUser()?.displayName ?? 'PathoLens workspace';
+
+  toggleUserMenu(): void {
+    this.userMenuOpen.update((v) => !v);
+  }
+
+  logout(): void {
+    this.userMenuOpen.set(false);
+    this.auth.logout();
+    this.router.navigate(['/login']);
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (
+      this.userMenuOpen() &&
+      this.userMenuWrap &&
+      !this.userMenuWrap.nativeElement.contains(event.target as Node)
+    ) {
+      this.userMenuOpen.set(false);
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.userMenuOpen.set(false);
+  }
+}
