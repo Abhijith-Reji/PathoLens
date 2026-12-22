@@ -8,7 +8,6 @@ export class WorkspaceStateService {
     readonly activeSlide = signal<SlideDTO | null>(null);
 
     readonly importModalOpen = signal(false);
-    readonly exportModalOpen = signal(false);
 
     // Bump this after an import or edit so Cases/Viewer reload cleanly
     readonly slidesRefreshTick = signal(0);

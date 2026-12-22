@@ -5,7 +5,6 @@ import { Icon } from '../../shared/components/icons';
 import { BrandWordmark } from '../../shared/components/brand-wordmark';
 import { WorkspaceStateService } from '../../core/services/workspace-state.service';
 import { ImportSlideModal } from '../../shared/components/import-slide-modal/import-slide-modal';
-import { ExportCaseModal } from '../../shared/components/export-case-modal/export-case-modal';
 
 @Component({
   imports: [
@@ -14,8 +13,7 @@ import { ExportCaseModal } from '../../shared/components/export-case-modal/expor
     RouterLinkActive,
     Icon,
     BrandWordmark,
-    ImportSlideModal,
-    ExportCaseModal
+    ImportSlideModal
   ],
   selector: 'app-shell',
   styleUrl: './app-shell.css',

@@ -4,6 +4,8 @@ PathoLens is a digital pathology training workspace. Create demo patient cases, 
 
 ## Screenshots
 
+The screenshots show the slide viewer, an expanded test case, and the sign-in page.
+
 ### Whole-slide viewer
 
 ![PathoLens slide viewer with the full slide, a zoom navigator, and the slide information panel](docs/screenshots/slide-viewer.png)
@@ -12,12 +14,16 @@ PathoLens is a digital pathology training workspace. Create demo patient cases, 
 
 ![An expanded demo case with a linked slide thumbnail and an Open Slide button](docs/screenshots/patient-cases.png)
 
+### Sign-in
+
+![PathoLens sign-in page with username and password fields alongside a tissue illustration](docs/screenshots/sign-in.png)
+
 ## What you can do
 
 - Create, edit, search, and browse patient cases.
 - Upload a slide or import one from a path accessible to the backend.
 - Zoom and pan across a whole slide in OpenSeadragon. Use the navigator to see which part of the slide is on screen.
-- See slide thumbnails, dimensions, and image format. Export selected case information as JSON.
+- See slide thumbnails, dimensions, and image format.
 
 ## How it works
 
@@ -25,7 +31,7 @@ The Angular app loads case records and slide details from an ASP.NET Web API. Op
 
 | Path | What it contains |
 | --- | --- |
-| [Angular frontend](frontend/patholens-ui/) | Sign-in, case list, slide viewer, and export dialog |
+| [Angular frontend](frontend/patholens-ui/) | Sign-in, case list, slide viewer, and slide import |
 | [ASP.NET solution](backend/PathoLens/PathoLens.sln) | API, authentication, and data projects |
 | [Database migrations](backend/PathoLens/PathoLens.Data/Migrations/) | Entity Framework 6 database schema changes |
 

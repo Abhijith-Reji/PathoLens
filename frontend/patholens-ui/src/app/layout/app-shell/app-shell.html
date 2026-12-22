@@ -22,10 +22,6 @@
                 <span>Import Slide</span>
             </button>
 
-            <button type="button" class="btn-secondary" (click)="workspace.exportModalOpen.set(true)">
-                <span>Export</span>
-            </button>
-
             <div class="user-menu" #userMenuWrap>
                 <button type="button" class="avatar-btn dropdown-trigger" [attr.aria-expanded]="userMenuOpen()" (click)="toggleUserMenu()" [class.open]="userMenuOpen()"
                     aria-label="Account menu">
@@ -52,7 +48,4 @@
     <app-import-slide-modal (closed)="workspace.importModalOpen.set(false)" />
     }
 
-    @if (workspace.exportModalOpen()) {
-    <app-export-case-modal (closed)="workspace.exportModalOpen.set(false)" />
-    }
 </div>
