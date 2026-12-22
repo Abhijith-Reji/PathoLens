@@ -1,5 +1,188 @@
 <section class="page">
-    <p class="eyebrow">WORKSPACE / REGISTRY</p>
-    <h1>Patient cases</h1>
-    <p class="sub">Patient table, expandable slide rows, and modals go here next.</p>
+    <div class="page-head">
+        <div>
+            <p class="eyebrow">WORKSPACE / REGISTRY</p>
+            <h1>Patient cases</h1>
+            <p class="subtitle">Browse patient records and linked whole slide images.</p>
+        </div>
+
+        <button type="button" class="btn-primary" (click)="openNewPatient()">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                aria-hidden="true">
+                <path d="M5 12h14M12 5v14" />
+            </svg>
+            <span>New Patient</span>
+        </button>
+    </div>
+
+    <div class="stats-strip">
+        <span class="dot" aria-hidden="true"></span>
+        <span><strong class="mono">{{ patients().length }}</strong> patients</span>
+        <span class="sep">·</span>
+        <span><strong class="mono">{{ totalSlides() }}</strong> slides</span>
+    </div>
+
+    @if (errorMessage()) {
+    <div class="error-banner">
+        <span>{{ errorMessage() }}</span>
+        <button type="button" class="btn-link" (click)="loadPatients()">Retry</button>
+    </div>
+    }
+
+    <div class="registry-card">
+        <div class="toolbar">
+            <div class="search-box">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"
+                    aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" />
+                </svg>
+                <input type="text" placeholder="Search MRN or patient name..." [ngModel]="searchQuery()"
+                    (ngModelChange)="searchQuery.set($event)" />
+            </div>
+
+            <div class="filter-wrap" #filterWrap>
+                <button type="button" class="btn-filter" (click)="toggleFilters()">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7"
+                        aria-hidden="true">
+                        <path d="M3 5h18l-7 8v5l-4 2v-7L3 5Z" />
+                    </svg>
+                    <span>Filters{{ genderFilter() !== 'All' ? ': ' + genderFilter() : '' }}</span>
+                </button>
+
+                @if (filtersOpen()) {
+                <div class="filter-popover">
+                    <p class="filter-label">Gender</p>
+                    @for (opt of genderOptions; track opt) {
+                    <button type="button" class="filter-option" [class.active]="genderFilter() === opt"
+                        (click)="setGenderFilter(opt)">
+                        {{ opt }}
+                    </button>
+                    }
+                </div>
+                }
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>MRN</th>
+                        <th>Full name</th>
+                        <th>Date of birth</th>
+                        <th>Gender</th>
+                        <th>Slides</th>
+                        <th>Created</th>
+                        <th class="actions-col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (loading()) {
+                    <tr>
+                        <td colspan="7" class="empty-cell">Loading patient records...</td>
+                    </tr>
+                    } @else if (filteredPatients().length === 0) {
+                    <tr>
+                        <td colspan="7" class="empty-cell">No matching patients found.</td>
+                    </tr>
+                    } @else {
+                    @for (p of filteredPatients(); track p.id) {
+                    <tr class="patient-row" [class.expanded]="expandedPatientId() === '' + p.id"
+                        (click)="toggleExpand(p)">
+                        <td class="mono mrn">{{ p.mrn }}</td>
+                        <td class="full-name">{{ p.fullName }}</td>
+                        <td class="mono muted">{{ formatDate(p.dateOfBirth) }}</td>
+                        <td class="muted">{{ p.gender }}</td>
+                        <td>
+                            <span class="slide-pill mono">
+                                {{ slideCount(p) }} {{ slideCount(p) === 1 ? 'slide' : 'slides' }}
+                            </span>
+                        </td>
+                        <td class="mono muted">{{ formatDate(p.createdAt) }}</td>
+                        <td class="actions-cell">
+                            <button type="button" class="icon-btn" title="Open or expand slides"
+                                (click)="openPatientOrExpand(p, $event)">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+                                    stroke-width="1.8" aria-hidden="true">
+                                    <path d="M5 12h14m-6-6 6 6-6 6" />
+                                </svg>
+                            </button>
+                            <button type="button" class="icon-btn" title="Edit patient (Step 2)"
+                                (click)="openEditPatient(p, $event)">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+                                    stroke-width="1.7" aria-hidden="true">
+                                    <path d="M12 20h9M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
+                                </svg>
+                            </button>
+                            <button type="button" class="icon-btn danger" title="Delete patient (Step 2)"
+                                (click)="openDeletePatient(p, $event)">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+                                    stroke-width="1.7" aria-hidden="true">
+                                    <path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14" />
+                                </svg>
+                            </button>
+                        </td>
+                    </tr>
+
+                    @if (expandedPatientId() === '' + p.id) {
+                    <tr class="expanded-row">
+                        <td colspan="7">
+                            <div class="slides-panel">
+                                <div class="slides-panel-head">
+                                    <span class="slides-title">SLIDES FOR {{ p.fullName.toUpperCase() }}</span>
+                                    <span class="mono muted">{{ getSlides(p).length }} linked</span>
+                                </div>
+
+                                @if (loadingSlidesFor() === '' + p.id) {
+                                <p class="slides-empty">Loading slides...</p>
+                                } @else if (getSlides(p).length === 0) {
+                                <p class="slides-empty">No slides linked to this patient yet.</p>
+                                } @else {
+                                <div class="slides-list">
+                                    @for (s of getSlides(p); track s.id) {
+                                    <div class="slide-item">
+                                        <div class="slide-thumb">
+                                            <app-slide-thumbnail [slideId]="s.id" [alt]="s.fileName" />
+                                        </div>
+
+                                        <div class="slide-meta">
+                                            <div class="slide-name" [title]="s.fileName">{{ s.fileName }}</div>
+                                            <div class="slide-sub mono">
+                                                <span class="format-badge">{{ s.format || '.svs' }}</span>
+                                                <span>{{ formatDimensions(s.width, s.height) }}</span>
+                                                <span>{{ formatDate(s.uploadedAt || s.createdAt) }}</span>
+                                            </div>
+                                        </div>
+
+                                        <button type="button" class="btn-open" (click)="openSlide(s, p, $event)">
+                                            Open Slide
+                                        </button>
+                                    </div>
+                                    }
+                                </div>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                    }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
 </section>
+
+@if (patientFormOpen()) {
+<app-patient-form-modal [patient]="editingPatient()" [saving]="savingPatient()" [apiError]="patientFormError()"
+    (save)="savePatient($event)" (cancel)="closePatientForm()" />
+}
+
+@if (deletingPatient(); as target) {
+<app-confirm-dialog title="Delete patient?"
+    subtitle="This permanently removes the patient record and any linked slides."
+    [message]="target.fullName + ' (' + target.mrn + ') and linked slide entries will be removed.'"
+    confirmLabel="Delete patient" [busy]="deletingInProgress()" [errorMessage]="deleteError()"
+    (confirm)="confirmDeletePatient()" (cancel)="closeDeleteDialog()" />
+}

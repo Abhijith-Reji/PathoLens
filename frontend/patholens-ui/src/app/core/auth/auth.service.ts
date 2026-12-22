@@ -11,6 +11,11 @@ const USER_KEY = 'patholens_user';
 export class AuthService {
     private http = inject(HttpClient);
 
+    /**
+     * Authenticates a user and stores the returned JWT token and username.
+     * @param credential The login credentials submitted by the user.
+     * @returns An observable containing the authentication token.
+     */
     login(credential: LoginRequest): Observable<string> {
         const url = `${API_CONFIG.baseUrl}${API_CONFIG.endpoints.login}`;
         return this.http.post<LoginResponse>(url, credential).pipe(
@@ -19,29 +24,45 @@ export class AuthService {
                 if (!token || typeof token !== 'string') {
                     throw new Error('Login response did not contain a jwt token field.');
                 }
+                return token;
             }),
             tap((token: any) => {
                 localStorage.setItem(TOKEN_KEY, token);
                 localStorage.setItem(USER_KEY, credential.username);
 
-            })
-        )
+            }),
+        );
     }
 
+    /**
+     * Removes the stored authentication token and current user information.
+     */
     logout(): void {
         localStorage.removeItem(TOKEN_KEY);
         localStorage.removeItem(USER_KEY);
     }
 
+    /**
+     * Retrieves the stored JWT token.
+     * @returns The authentication token if available; otherwise, `null`.
+     */
     getToken(): string | null {
-        return localStorage.getItem(TOKEN_KEY);
+        const token = localStorage.getItem(TOKEN_KEY)?.trim();
+        if (!token || token === 'undefined' || token === 'null') {
+            return null;
+        }
+        return token;
     }
 
+    /**
+     * Checks whether the current user has a valid authentication token.
+     * @returns `true` if authenticated; otherwise, `false`.
+     */
     isAuthenticated(): boolean {
         const token = this.getToken();
         if (!token) return false;
         const payload = this.decodePayload(token);
-        if (!payload) return true;
+        if (!payload) return false;
         const exp = Number(payload['exp']);
         return !exp || exp * 1000 > Date.now();
     }
@@ -50,7 +71,7 @@ export class AuthService {
         const token = this.getToken();
         if (!token) return null;
         const payload = this.decodePayload(token) ?? {};
-        
+
         const name =
             payload['unique_name'] ??
             payload['name'] ??

@@ -1,0 +1,149 @@
+<div class="modal-backdrop" (click)="onBackdropClick()">
+  <div class="modal-card" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <div>
+        <h2>Import slide</h2>
+        <p>Link a local whole slide image or upload a file to a patient case.</p>
+      </div>
+      <button type="button" class="close-btn" (click)="closed.emit()" [disabled]="submitting()" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <label class="field">
+      <span>Assign to patient</span>
+      <select
+        [ngModel]="selectedPatientId()"
+        (ngModelChange)="selectedPatientId.set($event)"
+        [disabled]="loadingPatients() || patients().length === 0"
+      >
+        @if (loadingPatients()) {
+          <option value="">Loading patients...</option>
+        } @else if (patients().length === 0) {
+          <option value="">No patients available</option>
+        } @else {
+          @for (p of patients(); track p.id) {
+            <option [value]="'' + p.id">{{ p.mrn }} — {{ p.fullName }}</option>
+          }
+        }
+      </select>
+    </label>
+
+    <div class="tabs" role="tablist">
+      <button
+        type="button"
+        role="tab"
+        class="tab-btn"
+        [class.active]="activeTab() === 'path'"
+        (click)="switchTab('path')"
+      >
+        Local File Path
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="tab-btn"
+        [class.active]="activeTab() === 'upload'"
+        (click)="switchTab('upload')"
+      >
+        Upload File
+      </button>
+    </div>
+
+    @if (activeTab() === 'path') {
+      <div class="tab-body">
+        <label class="field">
+          <span>File path or filename</span>
+          <input
+            type="text"
+            class="mono"
+            [ngModel]="filePath()"
+            (ngModelChange)="filePath.set($event)"
+            placeholder="D:\Slides\CMU-1.svs"
+          />
+        </label>
+
+        <div class="field">
+          <span>Storage behavior</span>
+          <div class="segmented">
+            <button
+              type="button"
+              class="seg-btn"
+              [class.active]="storageMode() === 'copy'"
+              (click)="storageMode.set('copy')"
+            >
+              Copy to Storage
+            </button>
+            <button
+              type="button"
+              class="seg-btn"
+              [class.active]="storageMode() === 'link'"
+              (click)="storageMode.set('link')"
+            >
+              Link in Place
+            </button>
+          </div>
+        </div>
+      </div>
+    } @else {
+      <div class="tab-body">
+        <label
+          class="dropzone"
+          [class.dragging]="isDragging()"
+          [class.has-file]="selectedFile() !== null"
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave()"
+          (drop)="onDrop($event)"
+        >
+          <input
+            type="file"
+            class="hidden-input"
+            [accept]="acceptAttr"
+            (change)="onFileSelected($event)"
+          />
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+
+          @if (selectedFile(); as file) {
+            <strong class="file-name mono">{{ file.name }}</strong>
+            <span class="drop-sub mono">{{ formatFileSize(file.size) }} · Click to replace</span>
+          } @else {
+            <strong>Click to select or drop a slide file</strong>
+            <span class="drop-sub">Large WSI files can take a moment to upload.</span>
+          }
+        </label>
+
+        @if (selectedFile()) {
+          <button type="button" class="clear-file" (click)="clearFile()">Remove selected file</button>
+        }
+      </div>
+    }
+
+    <div class="formats-wrap">
+      <span class="formats-label">Supported formats</span>
+      <div class="formats-list">
+        @for (ext of supportedFormats; track ext) {
+          <span class="format-pill mono">{{ ext }}</span>
+        }
+      </div>
+    </div>
+
+    @if (errorMessage()) {
+      <p class="error-box">{{ errorMessage() }}</p>
+    }
+
+    <div class="modal-footer">
+      <button type="button" class="btn-cancel" (click)="closed.emit()" [disabled]="submitting()">
+        Cancel
+      </button>
+      <button type="button" class="btn-submit" (click)="onSubmit()" [disabled]="!canSubmit()">
+        {{ submitting() ? 'Importing...' : '+ Import slide' }}
+      </button>
+    </div>
+  </div>
+</div>

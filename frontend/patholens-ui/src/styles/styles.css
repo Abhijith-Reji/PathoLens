@@ -1,1 +1,10 @@
 @import "./_tokens.css";
+
+.openseadragon-container .navigator {
+    bottom: 50px !important;
+    right: 12px !important;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border-strong) !important;
+    background: var(--bg-canvas) !important;
+}

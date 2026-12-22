@@ -1,0 +1,12 @@
+<div class="thumb-box">
+      @if (imageUrl(); as url) {
+        <img [src]="url" [alt]="alt()" loading="lazy" />
+      } @else {
+        <div class="fallback" [class.loading]="loading()" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </div>
+      }
+    </div>

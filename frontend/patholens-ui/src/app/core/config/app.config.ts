@@ -9,9 +9,12 @@ export const API_CONFIG = {
     login: '/api/auth/login',
     patients: '/api/patients',
     slides: '/api/slides',
-    uploadSlide: '/api/slides/upload',
   },
+  // Flip to true only if GetTile returns 404/wrong scale (0 = full-res OpenSlide order)
   invertTileLevels: false,
+
+  // Flip to true when you remove [AllowAnonymous] from SlidesController.GetTile
+  loadTilesWithAuthHeader: true,
 } as const;
 
 export const appConfig: ApplicationConfig = {

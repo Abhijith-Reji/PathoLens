@@ -25,13 +25,11 @@
         </div>
 
         <div class="right">
-            <button type="button" class="btn-primary" disabled title="Wired in the next step">
-                <app-icon name="plus" [size]="14" [strokeWidth]="2" />
+            <button type="button" class="btn-primary" (click)="workspace.importModalOpen.set(true)">
                 <span>Import Slide</span>
             </button>
 
-            <button type="button" class="btn-secondary" disabled title="Wired in the next step">
-                <app-icon name="download" [size]="14" />
+            <button type="button" class="btn-secondary" (click)="workspace.exportModalOpen.set(true)">
                 <span>Export</span>
             </button>
 
@@ -57,4 +55,11 @@
     <main class="shell-content">
         <router-outlet></router-outlet>
     </main>
+    @if (workspace.importModalOpen()) {
+    <app-import-slide-modal (closed)="workspace.importModalOpen.set(false)" />
+    }
+
+    @if (workspace.exportModalOpen()) {
+    <app-export-case-modal (closed)="workspace.exportModalOpen.set(false)" />
+    }
 </div>

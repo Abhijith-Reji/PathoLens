@@ -1,4 +1,4 @@
-import { HttpErrorResponse, HttpInterceptor, HttpInterceptorFn } from "@angular/common/http";
+import { HttpErrorResponse, HttpInterceptorFn } from "@angular/common/http";
 import { inject } from "@angular/core";
 import { AuthService } from "./auth.service";
 import { Router } from "@angular/router";
@@ -15,7 +15,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
     const authReq =
         isApiCall && !isLoginCall && token
-            ? req.clone({ setHeaders: { Authentication: `Bearer ${token}` } })
+            ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
             : req;
 
     return next(authReq).pipe(

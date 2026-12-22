@@ -1,0 +1,83 @@
+<div class="modal-backdrop" (click)="onBackdropClick()">
+  <div class="modal-card" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <div>
+        <h2>{{ patient() ? 'Edit patient' : 'New patient' }}</h2>
+        <p>{{ patient() ? 'Update the patient record.' : 'Add a new patient record to the registry.' }}</p>
+      </div>
+
+      <button type="button" class="close-btn" (click)="cancel.emit()" [disabled]="saving()" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <form (ngSubmit)="onSubmit()">
+      <div class="form-grid">
+        <label class="field">
+          <span>Medical record number</span>
+          <input
+            type="text"
+            name="mrn"
+            class="mono"
+            [ngModel]="mrn()"
+            (ngModelChange)="mrn.set($event)"
+            placeholder="PL-1005"
+          />
+        </label>
+
+        <label class="field">
+          <span>Full name</span>
+          <input
+            type="text"
+            name="fullName"
+            [ngModel]="fullName()"
+            (ngModelChange)="fullName.set($event)"
+            placeholder="Patient name"
+          />
+        </label>
+
+        <label class="field">
+          <span>Date of birth</span>
+          <input
+            type="date"
+            name="dateOfBirth"
+            class="mono"
+            [ngModel]="dateOfBirth()"
+            (ngModelChange)="dateOfBirth.set($event)"
+          />
+        </label>
+
+        <div class="field">
+          <span>Gender</span>
+          <div class="segmented" role="group" aria-label="Gender">
+            @for (opt of genderOptions; track opt) {
+              <button
+                type="button"
+                class="seg-btn"
+                [class.active]="gender() === opt"
+                (click)="gender.set(opt)"
+              >
+                {{ opt }}
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+
+      @if (validationError() || apiError()) {
+        <p class="error-box">{{ validationError() || apiError() }}</p>
+      }
+
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" (click)="cancel.emit()" [disabled]="saving()">
+          Cancel
+        </button>
+        <button type="submit" class="btn-submit" [disabled]="saving()">
+          {{ saving() ? 'Saving...' : (patient() ? 'Save changes' : 'Add patient') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

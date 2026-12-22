@@ -1,7 +1,11 @@
 ﻿using PathoLens.Data;
 using PathoLens.Data.Models;
 using PathoLens.Models.Patient;
+using PathoLens.Services;
 using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.IO;
 using System.Linq;
 using System.Web.Http;
 
@@ -158,15 +162,46 @@ namespace PathoLens.Controllers
             if (patient == null)
                 return NotFound();
 
-            if (_dbContext.Slides.Any(s => s.PatientId == id))
-                return Content(System.Net.HttpStatusCode.Conflict, new { message = "Remove linked slides before deleting this patient." });
+            var slidesToDelete = _dbContext.Slides
+                .Where(s => s.PatientId == id)
+                .ToList();
 
+            var storageRoot = GetStorageRoot() + Path.DirectorySeparatorChar;
+            var filesToDelete = new List<string>();
+
+            foreach(var slide in slidesToDelete)
+            {
+                OpenSlideTileService.Evict(slide.Id);
+                if(!string.IsNullOrWhiteSpace(slide.FilePath) 
+                    && Path.GetFullPath(slide.FilePath).StartsWith(storageRoot, StringComparison.OrdinalIgnoreCase))
+                {
+                    filesToDelete.Add(slide.FilePath);
+                }
+            }
+
+            _dbContext.Slides.RemoveRange(slidesToDelete);
             _dbContext.Patients.Remove(patient);
             _dbContext.SaveChanges();
 
-            return Ok(new { message = " Patient deleted." });
+            foreach (var filePath in filesToDelete)
+            {
+                if (File.Exists(filePath))
+                    File.Delete(filePath);
+            }
+
+            return Ok(new { message = " Patient and linked slides deleted." });
         }
 
+        private string GetStorageRoot()
+        {
+            var configured = ConfigurationManager.AppSettings["SlideStoragePath"];
+            if (string.IsNullOrWhiteSpace(configured))
+                configured = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "storage");
+
+            var fullPath = Path.GetFullPath(configured);
+            Directory.CreateDirectory(fullPath);
+            return fullPath;
+        }
 
     }
 

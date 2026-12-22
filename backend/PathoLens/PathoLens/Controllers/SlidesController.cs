@@ -5,9 +5,11 @@ using PathoLens.Services;
 using System;
 using System.Configuration;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Http;
 
@@ -249,14 +251,19 @@ namespace PathoLens.Controllers
         /// <param name="col">The column index of the requested tile.</param>
         /// <param name="row">The row index of the requested tile.</param>
         /// <returns>The JPEG tile, or a not-found response if the slide, file, or tile is unavailable.</returns>
-        [AllowAnonymous]
         [HttpGet]
         [Route("slides/{id:int}/tiles/{level:int}/{col:int}/{row:int}")]
-        public HttpResponseMessage GetTile(int id, int level, int col, int row)
+        public HttpResponseMessage GetTile(int id, int level, int col, int row, CancellationToken token)
         {
+            if (token.IsCancellationRequested)
+                return Request.CreateResponse((HttpStatusCode)449);
+
             var slide = _db.Slides.Find(id);
             if (slide == null || !File.Exists(slide.FilePath))
                 return Request.CreateResponse(HttpStatusCode.NotFound);
+
+            if (token.IsCancellationRequested)
+                return Request.CreateResponse((HttpStatusCode)449);
 
             var bytes = OpenSlideTileService.RenderTileJpeg(id, slide.FilePath, level, col, row);
             if (bytes == null)
@@ -272,6 +279,7 @@ namespace PathoLens.Controllers
                 Private = true,
                 MaxAge = TimeSpan.FromHours(1)
             };
+            response.Headers.Vary.Add("Origin");
             return response;
         }
 
@@ -325,6 +333,37 @@ namespace PathoLens.Controllers
             }
 
             return Ok(new { message = "Slide deleted." });
+        }
+
+        /// <summary>
+        /// Lists all slides linked to the specified patient.
+        /// </summary>
+        [HttpGet]
+        [Route("patients/{patientId:int}/slides")]
+        public IHttpActionResult GetSlidesForPatient(int patientId)
+        {
+            if (_db.Patients.Find(patientId) == null)
+                return NotFound();
+
+            var defaultTileSize = OpenSlideTileService.DefaultTileSize;
+
+            var slides = _db.Slides
+                .Where(s => s.PatientId == patientId)
+                .OrderByDescending(s => s.UploadedAt)
+                .Select(s => new SlideDetailDto
+                {
+                    Id = s.Id,
+                    PatientId = s.PatientId,
+                    FileName = s.FileName,
+                    Format = s.Format,
+                    Width = s.Width,
+                    Height = s.Height,
+                    TileSize = defaultTileSize,
+                    UploadedAt = s.UploadedAt
+                })
+                .ToList();
+
+            return Ok(slides);
         }
 
         /// <summary>

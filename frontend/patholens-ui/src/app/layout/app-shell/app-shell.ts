@@ -2,13 +2,18 @@ import { Component, ElementRef, HostListener, inject, signal, ViewChild } from '
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { Icon } from '../../shared/components/icons';
+import { WorkspaceStateService } from '../../core/services/workspace-state.service';
+import { ImportSlideModal } from '../../shared/components/import-slide-modal/import-slide-modal';
+import { ExportCaseModal } from '../../shared/components/export-case-modal/export-case-modal';
 
 @Component({
   imports: [
     RouterOutlet,
     RouterLink,
     RouterLinkActive,
-    Icon
+    Icon,
+    ImportSlideModal,
+    ExportCaseModal
   ],
   selector: 'app-shell',
   styleUrl: './app-shell.css',
@@ -17,7 +22,8 @@ import { Icon } from '../../shared/components/icons';
 export class AppShellComponent {
   private auth = inject(AuthService);
   private router = inject(Router);
-
+  readonly workspace = inject(WorkspaceStateService);
+  
   @ViewChild('userMenuWrap') userMenuWrap?: ElementRef<HTMLElement>;
 
 
