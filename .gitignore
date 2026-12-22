@@ -28,3 +28,9 @@ storage/
 *.mdf
 *.ldf
 
+# Web Secret con
+backend/PathoLens/PathoLens/Web.Secrets.config
+
+# OpenSlide dll
+backend/PathoLens/native/openslide/*
+
