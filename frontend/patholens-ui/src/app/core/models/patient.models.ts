@@ -9,7 +9,7 @@ export interface PatientDTO {
     dateOfBirth: string; // ISO YYYY-MM-DD
     gender: Gender;
     createdAt: string;   // ISO timestamp or YYYY-MM-DD
-    slidesCount?: number;
+    slideCount?: number;
     slides?: SlideDTO[];
 }
 

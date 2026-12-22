@@ -1,4 +1,5 @@
 @import "./_tokens.css";
+@import "./_dropdowns.css";
 
 .openseadragon-container .navigator {
     bottom: 50px !important;
@@ -7,4 +8,16 @@
     overflow: hidden;
     border: 1px solid var(--border-strong) !important;
     background: var(--bg-canvas) !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* Angular inserts the active page after the workspace outlet. */
+    .shell-content > router-outlet + * {
+        animation: workspace-page-enter 180ms ease-out;
+    }
+}
+
+@keyframes workspace-page-enter {
+    from { opacity: 0.45; }
+    to { opacity: 1; }
 }

@@ -149,7 +149,7 @@ export class CasesPageComponent implements OnInit {
   slideCount(patient: PatientDTO): number {
     const cached = this.slidesByPatient()[String(patient.id)];
     if (cached) return cached.length;
-    if (typeof patient.slidesCount === 'number') return patient.slidesCount;
+    if (typeof patient.slideCount === 'number') return patient.slideCount;
     return patient.slides?.length ?? 0;
   }
 

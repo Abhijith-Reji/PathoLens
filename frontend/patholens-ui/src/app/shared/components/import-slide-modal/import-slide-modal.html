@@ -15,9 +15,10 @@
     <label class="field">
       <span>Assign to patient</span>
       <select
+        class="dropdown-select"
         [ngModel]="selectedPatientId()"
         (ngModelChange)="selectedPatientId.set($event)"
-        [disabled]="loadingPatients() || patients().length === 0"
+        [disabled]="loadingPatients() || patients().length === 0 || submitting()"
       >
         @if (loadingPatients()) {
           <option value="">Loading patients...</option>

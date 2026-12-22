@@ -1,7 +1,6 @@
 <section class="page">
     <div class="page-head">
         <div>
-            <p class="eyebrow">WORKSPACE / REGISTRY</p>
             <h1>Patient cases</h1>
             <p class="subtitle">Browse patient records and linked whole slide images.</p>
         </div>
@@ -42,7 +41,7 @@
             </div>
 
             <div class="filter-wrap" #filterWrap>
-                <button type="button" class="btn-filter" (click)="toggleFilters()">
+                <button type="button" class="btn-filter dropdown-trigger" [attr.aria-expanded]="filtersOpen()" (click)="toggleFilters()">
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7"
                         aria-hidden="true">
                         <path d="M3 5h18l-7 8v5l-4 2v-7L3 5Z" />
@@ -51,10 +50,10 @@
                 </button>
 
                 @if (filtersOpen()) {
-                <div class="filter-popover">
+                <div class="filter-popover dropdown-panel">
                     <p class="filter-label">Gender</p>
                     @for (opt of genderOptions; track opt) {
-                    <button type="button" class="filter-option" [class.active]="genderFilter() === opt"
+                    <button type="button" class="dropdown-item" [attr.aria-pressed]="genderFilter() === opt"
                         (click)="setGenderFilter(opt)">
                         {{ opt }}
                     </button>

@@ -9,6 +9,7 @@ export type IconName =
   | 'plus'
   | 'download'
   | 'user'
+  | 'microscope'
   | 'log-out';
 
 @Component({
@@ -61,6 +62,13 @@ export type IconName =
         @case ('user') {
           <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
           <circle cx="12" cy="7" r="4" />
+        }
+        @case ('microscope') {
+          <g transform="translate(-4 -4)">
+            <path d="M10 24.5h14M8 27h17" />
+            <path d="M17.2 12.5a5.4 5.4 0 0 1 0 10.8h-2.6a4.1 4.1 0 0 1-4.1-4.1" />
+            <path d="m14.8 7.3 4 2.3-3.9 6.8-4-2.3zM15.4 7.7l1.2-2.1 2.7 1.6-1.2 2.1M12 14.8l-1 1.8M8.5 19.2h9" />
+          </g>
         }
         @case ('log-out') {
           <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />

@@ -27,26 +27,9 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 8px;
+  font-size: 18px;
   text-decoration: none;
-  color: var(--text-primary);
   margin-right: 6px;
-}
-
-.brand-icon {
-  width: 24px;
-  height: 24px;
-  border-radius: var(--radius-sm);
-  display: grid;
-  place-items: center;
-  background: var(--primary-soft);
-  border: 1px solid var(--primary-border);
-  color: var(--primary);
-}
-
-.brand-name {
-  font-size: 14px;
-  font-weight: 600;
 }
 
 .nav-tabs {
@@ -64,6 +47,7 @@
   align-items: center;
   gap: 6px;
   padding: 5px 10px;
+  border: 1px solid transparent;
   border-radius: 4px;
   text-decoration: none;
   color: var(--text-secondary);
@@ -78,7 +62,13 @@
 .nav-tab.active {
   background: var(--bg-elevated);
   color: var(--text-primary);
-  border: 1px solid var(--border-strong);
+  border-color: var(--border-strong);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-tab {
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
 }
 
 .btn-primary,
@@ -139,10 +129,6 @@
   right: 0;
   top: calc(100% + 8px);
   width: 200px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  padding: 6px;
   z-index: 60;
 }
 
@@ -155,24 +141,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.popover-item {
-  width: 100%;
-  background: transparent;
-  border: none;
-  border-radius: var(--radius-sm);
-  padding: 8px 10px;
-  color: var(--text-primary);
-  font-size: 12px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-}
-
-.popover-item:hover {
-  background: var(--bg-hover);
 }
 
 .shell-content {

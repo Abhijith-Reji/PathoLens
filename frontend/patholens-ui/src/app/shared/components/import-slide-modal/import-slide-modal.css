@@ -96,8 +96,7 @@
   color: var(--text-secondary);
 }
 
-.field input,
-.field select {
+.field input {
   height: 36px;
   background: var(--bg-input);
   border: 1px solid var(--border);
@@ -108,8 +107,7 @@
   outline: none;
 }
 
-.field input:focus,
-.field select:focus {
+.field input:focus {
   border-color: var(--primary);
 }
 

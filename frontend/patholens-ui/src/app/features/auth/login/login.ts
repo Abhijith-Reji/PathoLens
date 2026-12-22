@@ -4,9 +4,10 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Icon } from '../../../shared/components/icons';
+import { BrandWordmark } from '../../../shared/components/brand-wordmark';
 
 @Component({
-  imports: [FormsModule,Icon],
+  imports: [FormsModule, Icon, BrandWordmark],
   selector: 'app-login',
   styleUrl: './login.css',
   templateUrl: './login.html',

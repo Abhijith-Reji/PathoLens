@@ -2,22 +2,15 @@
     <header class="topbar">
         <div class="left">
             <a class="brand" routerLink="/cases">
-                <span class="brand-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
-                        stroke-width="1.8">
-                        <rect x="3" y="5" width="18" height="14" rx="2" />
-                        <circle cx="12" cy="12" r="3" />
-                    </svg>
-                </span>
-                <span class="brand-name">PathoLens</span>
+                <app-brand-wordmark />
             </a>
 
             <nav class="nav-tabs" aria-label="Primary navigation">
-                <a routerLink="/cases" routerLinkActive="active" class="nav-tab">
+                <a routerLink="/cases" routerLinkActive="active" ariaCurrentWhenActive="page" class="nav-tab">
                     <app-icon name="layers" [size]="14" />
                     <span>Cases</span>
                 </a>
-                <a routerLink="/viewer" routerLinkActive="active" class="nav-tab">
+                <a routerLink="/viewer" routerLinkActive="active" ariaCurrentWhenActive="page" class="nav-tab">
                     <app-icon name="activity" [size]="14" />
                     <span>Viewer</span>
                 </a>
@@ -34,15 +27,15 @@
             </button>
 
             <div class="user-menu" #userMenuWrap>
-                <button type="button" class="avatar-btn" (click)="toggleUserMenu()" [class.open]="userMenuOpen()"
+                <button type="button" class="avatar-btn dropdown-trigger" [attr.aria-expanded]="userMenuOpen()" (click)="toggleUserMenu()" [class.open]="userMenuOpen()"
                     aria-label="Account menu">
                     <app-icon name="user" [size]="15" />
                 </button>
 
                 @if (userMenuOpen()) {
-                <div class="user-popover">
+                <div class="user-popover dropdown-panel">
                     <div class="popover-header">{{ userName }}</div>
-                    <button type="button" class="popover-item" (click)="logout()">
+                    <button type="button" class="dropdown-item" (click)="logout()">
                         <app-icon name="log-out" [size]="14" />
                         <span>Log out</span>
                     </button>

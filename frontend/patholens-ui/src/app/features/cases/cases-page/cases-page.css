@@ -15,14 +15,6 @@
     gap: 16px;
 }
 
-.eyebrow {
-    margin: 0 0 6px;
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    color: var(--text-muted);
-}
-
 h1 {
     margin: 0 0 4px;
     font-size: 22px;
@@ -85,7 +77,6 @@ h1 {
     background: var(--bg-panel);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
-    overflow: hidden;
 }
 
 .toolbar {
@@ -142,11 +133,7 @@ h1 {
     position: absolute;
     right: 0;
     top: calc(100% + 6px);
-    width: 150px;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-md);
-    padding: 6px;
+    width: 180px;
     z-index: 30;
 }
 
@@ -155,28 +142,6 @@ h1 {
     padding: 4px 8px 6px;
     font-size: 11px;
     color: var(--text-muted);
-}
-
-.filter-option {
-    width: 100%;
-    text-align: left;
-    background: transparent;
-    border: none;
-    border-radius: 4px;
-    padding: 6px 8px;
-    color: var(--text-secondary);
-    font-size: 12px;
-    cursor: pointer;
-}
-
-.filter-option:hover {
-    background: var(--bg-hover);
-    color: var(--text-primary);
-}
-
-.filter-option.active {
-    background: var(--primary-soft);
-    color: var(--primary);
 }
 
 .btn-primary {
@@ -200,6 +165,7 @@ h1 {
 
 .table-wrap {
     overflow-x: auto;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
 }
 
 table {
