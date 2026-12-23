@@ -223,7 +223,10 @@ namespace PathoLens.Controllers
                 Height = slide.Height,
                 LevelCount = dzi.OpenSlideLevels,
                 TileSize = dzi.TileSize,
-                UploadedAt = slide.UploadedAt
+                MppX =  dzi.MppX,
+                MppY = dzi.MppY,
+                ObjectivePower = dzi.ObjectivePower,
+                UploadedAt = slide.UploadedAt,
             });
         }
 

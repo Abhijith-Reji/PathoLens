@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
+using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Web;
@@ -54,7 +55,11 @@ namespace PathoLens.Services
                 MinLevel = 0,
                 MaxLevel = maxLevel,
                 OpenSlideLevels = slide.LevelCount,
-                TileUrlTemplate = $"/api/slides/{slideId}/tiles/{{level}}/{{x}}/{{y}}"
+                TileUrlTemplate = $"/api/slides/{slideId}/tiles/{{level}}/{{x}}/{{y}}",
+                MppX =  ReadPositiveProperty(slide,"openslide.mpp-x"),
+                MppY =  ReadPositiveProperty(slide,"openslide.mpp-y"),
+                ObjectivePower = ReadPositiveProperty(slide,"openslide.objective-power")
+
             };
         }
 
@@ -171,6 +176,18 @@ namespace PathoLens.Services
                     existing.Dispose();
                 }
             }
+        }
+        private static double? ReadPositiveProperty(OpenSlideImage slide, string name)
+        {
+            if (slide.TryGetProperty(name, out var rawValue)
+                && double.TryParse(rawValue, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
+                && value > 0
+                && !double.IsInfinity(value))
+            {
+                return value;
+            }
+
+            return null;
         }
 
         private static OpenSlideImage GetOrOpen(int slideId, string filePath)

@@ -9,7 +9,7 @@ export interface SlideDTO {
   tileSize?: number;
   uploadedAt?: string;
   createdAt?: string; // fallback if list endpoint returns createdAt
-  mppX?: number;
-  mppY?: number;
-  objectivePower?: number;
+  mppX?: number | null;
+  mppY?: number | null;
+  objectivePower?: number | null;
 }

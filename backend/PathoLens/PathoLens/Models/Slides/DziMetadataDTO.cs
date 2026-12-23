@@ -10,5 +10,8 @@
         public int MaxLevel { get; set; }
         public int OpenSlideLevels { get; set; }
         public string TileUrlTemplate { get; set; }
+        public double? MppX { get; set; }
+        public double? MppY { get; set; }
+        public double? ObjectivePower { get; set; }
     }
 }
