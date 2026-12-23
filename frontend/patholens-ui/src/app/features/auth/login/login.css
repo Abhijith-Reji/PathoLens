@@ -4,17 +4,44 @@
 
 .login-page {
   --login-accent: #19cbe4;
-  --login-border: #23303e;
+  --login-border: #283641;
   --login-muted: #a0aebe;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
   padding: clamp(24px, 4vw, 44px) clamp(20px, 6vw, 80px);
   background:
-    radial-gradient(ellipse at 0% 38%, #101827 0%, transparent 55%),
-    radial-gradient(ellipse at 100% 100%, #08212a 0%, transparent 42%),
-    #050a11;
+    radial-gradient(ellipse at 20% 43%, #101724 0%, transparent 48%),
+    radial-gradient(ellipse at 90% 100%, #071b23 0%, transparent 42%),
+    #05090f;
   color: #edf3f9;
+}
+
+.login-page::before,
+.login-page::after {
+  position: absolute;
+  z-index: -1;
+  width: clamp(250px, 29vw, 510px);
+  aspect-ratio: 1;
+  border: 1px solid #19cbe41a;
+  border-radius: 50%;
+  pointer-events: none;
+  content: '';
+}
+
+.login-page::before {
+  top: 9%;
+  left: 0;
+  transform: translateX(-72%);
+}
+
+.login-page::after {
+  right: 0;
+  bottom: 0;
+  transform: translate(62%, 57%);
 }
 
 .login-header {
@@ -30,34 +57,47 @@
   font-size: 23px;
 }
 
+.workspace-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--login-muted);
+  font-size: 12px;
+  letter-spacing: 0.025em;
+}
+
+.workspace-label::before {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--login-accent);
+  box-shadow: 0 0 12px #19cbe459;
+  content: '';
+}
+
 .login-main {
   display: grid;
   place-items: center;
   flex: 1;
-  padding-block: clamp(32px, 6vh, 76px) clamp(16px, 3vh, 36px);
+  padding-block: clamp(44px, 8vh, 88px);
 }
 
-.login-card {
+.login-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
-  width: min(100%, 1180px);
-  overflow: hidden;
-  border: 1px solid var(--login-border);
-  border-radius: 26px;
-  background: #0b1119;
-  box-shadow: 0 28px 90px #0006;
+  grid-template-columns: minmax(0, 1.25fr) minmax(330px, 1fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 72px);
+  width: min(100%, 1190px);
 }
 
 .intro-panel,
 .sign-in-panel {
   min-width: 0;
-  padding: clamp(32px, 5vw, 70px);
 }
 
 .intro-panel {
   grid-area: 1 / 1;
-  border-right: 1px solid var(--login-border);
-  background: linear-gradient(145deg, #131c2a, #0a111a 75%);
 }
 
 .eyebrow {
@@ -110,6 +150,7 @@
   border: 1px solid var(--login-border);
   border-radius: 15px;
   background: #090f18;
+  box-shadow: 0 22px 56px #0005;
 }
 
 .slide-preview img {
@@ -122,24 +163,30 @@
 
 .slide-preview figcaption {
   border-top: 1px solid var(--login-border);
-  padding: 12px 16px;
+  padding: 15px 18px;
   color: var(--login-muted);
   font-size: 12px;
 }
 
 .sign-in-panel {
   grid-area: 1 / 2;
-  align-self: center;
+  padding: clamp(30px, 4vw, 54px);
+  border: 1px solid var(--login-border);
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at top right, #10374380, transparent 64%),
+    linear-gradient(150deg, #131d28, #0b1119 68%);
+  box-shadow: 0 26px 68px #0007, inset 0 1px #b0d8eb14;
 }
 
 .microscope {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
-  margin-bottom: 24px;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 16px;
   border: 1px solid #23505e;
-  border-radius: 14px;
+  border-radius: 10px;
   background: #0b2029;
   color: var(--login-accent);
 }
@@ -149,7 +196,7 @@
 }
 
 .sign-in-copy {
-  margin: 10px 0 28px;
+  margin: 10px 0 32px;
   font-size: 14px;
 }
 
@@ -234,11 +281,12 @@ button:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 11px;
-  margin-top: 4px;
+  margin-top: 6px;
   border: 1px solid #54e5f3;
   border-radius: 10px;
   padding: 12px 18px;
   background: linear-gradient(105deg, #1cd6eb, #13bed4);
+  box-shadow: 0 8px 24px #19cbe424;
   color: #07141c;
   font: inherit;
   font-size: 14px;
@@ -255,11 +303,11 @@ button:focus-visible {
   cursor: wait;
 }
 
-@media (max-width: 760px) {
-  .login-card {
+@media (max-width: 800px) {
+  .login-layout {
     max-width: 520px;
     grid-template-columns: minmax(0, 1fr);
-    border-radius: 20px;
+    gap: 44px;
   }
 
   .sign-in-panel {
@@ -268,8 +316,6 @@ button:focus-visible {
 
   .intro-panel {
     grid-area: 2 / 1;
-    border-top: 1px solid var(--login-border);
-    border-right: 0;
   }
 
   .intro-copy {
@@ -278,8 +324,12 @@ button:focus-visible {
 }
 
 @media (max-width: 440px) {
-  .intro-panel,
+  .workspace-label {
+    display: none;
+  }
+
   .sign-in-panel {
-    padding: 26px 22px;
+    padding: 28px 22px;
+    border-radius: 20px;
   }
 }

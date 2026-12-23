@@ -7,6 +7,8 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Web;
+using System.Web.Caching;
 
 namespace PathoLens.Services
 {
@@ -113,8 +115,54 @@ namespace PathoLens.Services
             return EncodeBgraToJpeg(bgra, (int)readW, (int)readH, outW, outH, 80L);
         }
 
+        public static byte[] GetOrRenderJpeg(
+            int slideId, string filePath, string imageKey, Func<byte[]> render)
+        {
+            var cache = HttpRuntime.Cache;
+            string slideKey = $"PathoLens:Slide:{slideId}";
+            string cacheKey = $"{slideKey}:{imageKey}";
+
+            if (cache[cacheKey] is byte[] cached)
+                return cached;
+
+            cache.Add(slideKey, new object(), null,
+                Cache.NoAbsoluteExpiration, TimeSpan.FromMinutes(15),
+                CacheItemPriority.Normal, null);
+
+            CacheDependency dependency;
+
+            try
+            {
+                string absolutePath = Path.GetFullPath(filePath);
+                dependency =  new CacheDependency(
+                    new[] { absolutePath }, new[] { slideKey });
+            }
+            catch (ArgumentException)
+            {
+                return render();
+            }
+
+            try
+            {
+                var jpeg = render();
+                if (jpeg != null && !dependency.HasChanged)
+                {
+                    cache.Insert(cacheKey, jpeg, dependency,
+                        DateTime.UtcNow.AddMinutes(10), Cache.NoSlidingExpiration);
+                    dependency = null; // ASP.NET now manages the dependency.
+                }
+
+                return jpeg;
+            }
+            finally
+            {
+                dependency?.Dispose();
+            }
+        }
+
         public static void Evict(int slideId)
         {
+            HttpRuntime.Cache.Remove($"PathoLens:Slide:{slideId}");
             lock (CacheLock)
             {
                 if (HandleCache.TryGetValue(slideId, out var existing))

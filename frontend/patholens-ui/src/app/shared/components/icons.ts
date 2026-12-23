@@ -7,6 +7,7 @@ export type IconName =
   | 'layers'
   | 'activity'
   | 'plus'
+  | 'file-plus'
   | 'download'
   | 'user'
   | 'microscope'
@@ -53,6 +54,10 @@ export type IconName =
         @case ('plus') {
           <path d="M5 12h14" />
           <path d="M12 5v14" />
+        }
+        @case ('file-plus') {
+          <path d="M6 3h8l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" />
+          <path d="M14 3v5h5M9 14h6m-3-3v6" />
         }
         @case ('download') {
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />

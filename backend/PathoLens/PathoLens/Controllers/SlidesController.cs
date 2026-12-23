@@ -265,7 +265,11 @@ namespace PathoLens.Controllers
             if (token.IsCancellationRequested)
                 return Request.CreateResponse((HttpStatusCode)449);
 
-            var bytes = OpenSlideTileService.RenderTileJpeg(id, slide.FilePath, level, col, row);
+            var bytes = OpenSlideTileService.GetOrRenderJpeg(
+                id, slide.FileName, $"tile:{level}:{col}:{row}",
+                () => OpenSlideTileService.RenderTileJpeg(
+                    id, slide.FileName, level, col, row));
+
             if (bytes == null)
                 return Request.CreateResponse(HttpStatusCode.NotFound);
 
@@ -296,7 +300,10 @@ namespace PathoLens.Controllers
             if (slide == null || !File.Exists(slide.FilePath))
                 return Request.CreateResponse(HttpStatusCode.NotFound);
 
-            var bytes = OpenSlideTileService.RenderThumbnailJpeg(id, slide.FilePath);
+            var bytes = OpenSlideTileService.GetOrRenderJpeg(
+                id,slide.FilePath,"thumbnail",
+                ()=> OpenSlideTileService.RenderThumbnailJpeg(id,slide.FilePath));
+
             var response = new HttpResponseMessage(HttpStatusCode.OK)
             {
                 Content = new ByteArrayContent(bytes)

@@ -18,8 +18,10 @@
         </div>
 
         <div class="right">
-            <button type="button" class="btn-primary" (click)="workspace.importModalOpen.set(true)">
-                <span>Import Slide</span>
+            <button type="button" class="btn-primary" aria-label="Import Slide" title="Import Slide"
+                (click)="workspace.importModalOpen.set(true)">
+                <app-icon name="file-plus" [size]="16" />
+                <span class="import-label">Import Slide</span>
             </button>
 
             <div class="user-menu" #userMenuWrap>
@@ -30,9 +32,15 @@
 
                 @if (userMenuOpen()) {
                 <div class="user-popover dropdown-panel">
-                    <div class="popover-header">{{ userName }}</div>
-                    <button type="button" class="dropdown-item" (click)="logout()">
-                        <app-icon name="log-out" [size]="14" />
+                    <div class="popover-header">
+                        <app-icon class="profile-avatar" name="user" [size]="18" />
+                        <div class="profile-text">
+                            <span class="profile-label">Signed in as</span>
+                            <span class="profile-name">{{ userName }}</span>
+                        </div>
+                    </div>
+                    <button type="button" class="dropdown-item logout-btn" (click)="logout()">
+                        <app-icon name="log-out" [size]="16" />
                         <span>Log out</span>
                     </button>
                 </div>

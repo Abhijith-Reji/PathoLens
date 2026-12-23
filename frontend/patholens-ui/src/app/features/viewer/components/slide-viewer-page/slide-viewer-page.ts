@@ -15,6 +15,7 @@ import { SlideDTO } from '../../../../core/models/slide.models';
 import { NormalizedSlide } from '../../openseadragon/osd.types';
 import { normalizeSlide } from '../../openseadragon/osd.utils';
 import { API_CONFIG } from '../../../../core/config/app.config';
+import { Subscription } from 'rxjs';
 
 
 @Component({
@@ -28,7 +29,7 @@ export class SlideViewerPage implements OnInit, OnDestroy {
   private router = inject(Router);
   private auth = inject(AuthService);
   private patientApi = inject(PatientService);
-  private slideApi = inject(SlideService);
+  private slideService = inject(SlideService);
   private workspace = inject(WorkspaceStateService);
 
   @ViewChild('osdContainer', { static: true })
@@ -38,7 +39,7 @@ export class SlideViewerPage implements OnInit, OnDestroy {
   stageWrap!: ElementRef<HTMLElement>;
 
   private osd = new OsdViewerManager();
-
+  private metadataRequest?: Subscription;
   // Left tree state
   patients = signal<PatientDTO[]>([]);
   slidesByPatient = signal<Record<string, SlideDTO[]>>({});
@@ -104,7 +105,11 @@ export class SlideViewerPage implements OnInit, OnDestroy {
       if (id) {
         this.loadSlide(id);
       } else {
+        this.metadataRequest?.unsubscribe();
         this.osd.dispose();
+        this.loadingSlide.set(false);
+        this.viewerError.set('');
+        this.tileWarning.set('');
         this.activeSlide.set(null);
         this.workspace.activeSlide.set(null);
       }
@@ -206,13 +211,15 @@ export class SlideViewerPage implements OnInit, OnDestroy {
   }
 
   private loadSlide(slideId: string): void {
+    this.metadataRequest?.unsubscribe();
+    this.osd.dispose();
     this.loadingSlide.set(true);
     this.viewerError.set('');
     this.tileWarning.set('');
     this.cursorX.set(null);
     this.cursorY.set(null);
 
-    this.slideApi.getMetadata(slideId).subscribe({
+    this.metadataRequest = this.slideService.getMetadata(slideId).subscribe({
       next: (meta) => {
         this.loadingSlide.set(false);
         const normalized = normalizeSlide(meta);
@@ -237,7 +244,7 @@ export class SlideViewerPage implements OnInit, OnDestroy {
             element: this.osdContainer.nativeElement,
             slide: normalized,
             getTileUrl: (level, col, row) =>
-              this.slideApi.getTileUrl(slideId, level, col, row),
+              this.slideService.getTileUrl(slideId, level, col, row),
             invertTileLevels: API_CONFIG.invertTileLevels,
             loadTilesWithAjax: API_CONFIG.loadTilesWithAuthHeader,
             token: this.auth.getToken(),
@@ -301,7 +308,7 @@ export class SlideViewerPage implements OnInit, OnDestroy {
     this.deletingSlide.set(true);
     this.deleteError.set('');
 
-    this.slideApi.deleteSlide(slide.slideId).subscribe({
+    this.slideService.deleteSlide(slide.slideId).subscribe({
       next: () => {
         this.deletingSlide.set(false);
         this.confirmDeleteOpen.set(false);
@@ -337,5 +344,6 @@ export class SlideViewerPage implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.osd.dispose();
+    this.metadataRequest?.unsubscribe();
   }
 }
